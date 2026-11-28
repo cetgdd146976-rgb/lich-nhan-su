@@ -1,0 +1,935 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#eef2ef">
+  <title>Lịch đội ngũ · OPPO</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17221d;
+      --muted: #718078;
+      --soft-muted: #8c9992;
+      --accent: #008559;
+      --accent-dark: #006d49;
+      --accent-tint: rgba(0, 133, 89, .09);
+      --accent-line: rgba(0, 133, 89, .18);
+      --glass: rgba(255, 255, 255, .68);
+      --glass-strong: rgba(255, 255, 255, .83);
+      --stroke: rgba(255, 255, 255, .9);
+      --hairline: rgba(27, 49, 39, .075);
+      --shadow: 0 18px 48px rgba(26, 48, 38, .075), 0 2px 10px rgba(26, 48, 38, .035);
+      --r-lg: 24px;
+      --r-md: 17px;
+      --r-sm: 12px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; }
+    html { min-width: 320px; background: #eef2ef; }
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      letter-spacing: -.018em;
+      background:
+        radial-gradient(ellipse at 8% 5%, rgba(0, 133, 89, .105), transparent 31rem),
+        radial-gradient(ellipse at 95% 14%, rgba(201, 220, 209, .56), transparent 28rem),
+        #eef2ef;
+      background-attachment: fixed;
+    }
+
+    button, input { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, input:focus-visible {
+      outline: 3px solid rgba(0, 133, 89, .32);
+      outline-offset: 2px;
+    }
+    .app-shell {
+      width: min(100%, 1560px);
+      margin: 0 auto;
+      padding: 22px clamp(14px, 3vw, 38px) calc(30px + var(--safe-bottom));
+    }
+    .glass {
+      background: var(--glass);
+      border: 1px solid var(--stroke);
+      box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,.7);
+      -webkit-backdrop-filter: saturate(155%) blur(22px);
+      backdrop-filter: saturate(155%) blur(22px);
+    }
+
+    .topbar {
+      min-height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 14px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, .57);
+      border: 1px solid rgba(255, 255, 255, .88);
+      box-shadow: 0 8px 26px rgba(26, 48, 38, .045), inset 0 1px 0 rgba(255,255,255,.75);
+      -webkit-backdrop-filter: saturate(165%) blur(22px);
+      backdrop-filter: saturate(165%) blur(22px);
+    }
+    .brand-lockup { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .brand-mark {
+      width: 36px; height: 36px; flex: 0 0 36px;
+      display: grid; place-items: center;
+      color: #fff; background: var(--accent);
+      border-radius: 12px;
+      box-shadow: 0 5px 12px rgba(0, 133, 89, .2), inset 0 1px 0 rgba(255,255,255,.2);
+      font-size: 17px; font-weight: 750; letter-spacing: -.07em;
+    }
+    .brand-name { font-size: 13px; font-weight: 760; letter-spacing: .045em; line-height: 1.15; }
+    .brand-context { margin-top: 3px; color: var(--muted); font-size: 11px; letter-spacing: .01em; }
+    .topbar-right { display: flex; align-items: center; gap: 12px; }
+    .sync-state {
+      display: inline-flex; align-items: center; gap: 7px;
+      min-height: 34px; padding: 0 11px;
+      color: #436257; background: rgba(255,255,255,.55);
+      border: 1px solid rgba(255,255,255,.85); border-radius: 999px;
+      font-size: 11px; font-weight: 620; white-space: nowrap;
+    }
+    .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: #28a574; box-shadow: 0 0 0 3px rgba(40,165,116,.12); }
+    .avatar {
+      display: grid; place-items: center; width: 36px; height: 36px;
+      border-radius: 50%; color: var(--accent-dark); background: rgba(0,133,89,.1);
+      font-size: 11px; font-weight: 760; border: 1px solid rgba(0,133,89,.11);
+    }
+
+    .page-heading {
+      display: flex; align-items: flex-end; justify-content: space-between; gap: 20px;
+      margin: 27px 3px 18px;
+    }
+    .eyebrow {
+      margin: 0 0 7px; color: var(--accent-dark); font-size: 10px;
+      font-weight: 760; letter-spacing: .13em; text-transform: uppercase;
+    }
+    h1 { margin: 0; font-size: clamp(27px, 3vw, 35px); line-height: 1.08; font-weight: 690; letter-spacing: -.055em; }
+    .page-subtitle { margin: 8px 0 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+    .today-chip {
+      display: flex; align-items: center; gap: 9px; flex: 0 0 auto;
+      padding: 10px 13px; border: 1px solid rgba(255,255,255,.9); border-radius: 14px;
+      background: rgba(255,255,255,.55); color: #52635a; font-size: 11px; font-weight: 600;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.65);
+    }
+    .today-icon { width: 16px; height: 16px; color: var(--accent); }
+
+    .month-panel { padding: 16px 17px 17px; border-radius: var(--r-lg); }
+    .section-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin-bottom: 12px;
+    }
+    .section-head h2, .panel-title {
+      margin: 0; font-size: 14px; line-height: 1.2; font-weight: 690; letter-spacing: -.025em;
+    }
+    .section-note { color: var(--muted); font-size: 11px; white-space: nowrap; }
+    .month-list {
+      display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 9px;
+    }
+    .month-button {
+      position: relative; min-width: 0; min-height: 67px; padding: 11px 13px;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      text-align: left; cursor: pointer; border: 1px solid rgba(37, 59, 48, .06);
+      border-radius: 15px; background: rgba(255,255,255,.55);
+      transition: background .18s ease, border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+    }
+    .month-button:hover { background: rgba(255,255,255,.9); transform: translateY(-1px); }
+    .month-button[aria-pressed="true"] {
+      color: #fff; background: var(--accent); border-color: var(--accent);
+      box-shadow: 0 8px 18px rgba(0, 133, 89, .18), inset 0 1px 0 rgba(255,255,255,.18);
+    }
+    .month-main { min-width: 0; }
+    .month-name { display: block; font-size: 14px; font-weight: 720; letter-spacing: -.03em; }
+    .month-year { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; font-weight: 550; }
+    .month-button[aria-pressed="true"] .month-year { color: rgba(255,255,255,.77); }
+    .month-current {
+      display: block; color: var(--muted); font-size: 8px; font-weight: 760;
+      letter-spacing: .08em; text-transform: uppercase; white-space: nowrap;
+    }
+    .month-button[aria-pressed="true"] .month-current { color: rgba(255,255,255,.78); }
+    .month-button:not(.is-current) .month-current { visibility: hidden; }
+
+    .workspace {
+      display: grid; grid-template-columns: minmax(258px, 310px) minmax(0, 1fr);
+      gap: 15px; margin-top: 15px; align-items: stretch;
+    }
+    .store-panel, .schedule-panel { min-width: 0; border-radius: var(--r-lg); }
+    .store-panel { padding: 17px 13px 13px; }
+    .store-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 4px; }
+    .store-heading { display: flex; align-items: center; gap: 8px; }
+    .count-badge {
+      min-width: 26px; height: 23px; padding: 0 7px; display: grid; place-items: center;
+      background: rgba(0,133,89,.09); color: var(--accent-dark); border-radius: 8px;
+      font-size: 10px; font-weight: 750;
+    }
+    .store-total-note { color: var(--muted); font-size: 10px; white-space: nowrap; }
+    .search-wrap { position: relative; margin: 14px 0 11px; }
+    .search-icon { position: absolute; top: 50%; left: 12px; width: 15px; height: 15px; color: #86928c; transform: translateY(-50%); pointer-events: none; }
+    .store-search {
+      width: 100%; height: 40px; padding: 0 12px 0 36px; color: var(--ink);
+      background: rgba(255,255,255,.64); border: 1px solid rgba(37,59,48,.07);
+      border-radius: 12px; outline: none; font-size: 12px;
+      transition: border-color .16s ease, box-shadow .16s ease, background .16s ease;
+    }
+    .store-search::placeholder { color: #98a39d; }
+    .store-search:focus { background: #fff; border-color: rgba(0,133,89,.35); box-shadow: 0 0 0 3px rgba(0,133,89,.08); }
+    .store-list { display: grid; gap: 6px; max-height: min(68vh, 690px); overflow: auto; padding: 1px 3px 4px 0; scrollbar-width: thin; scrollbar-color: rgba(32,69,52,.2) transparent; }
+    .store-button {
+      width: 100%; min-height: 62px; display: block; padding: 10px 11px; text-align: left;
+      border: 1px solid transparent; border-radius: 13px; background: rgba(255,255,255,.39);
+      cursor: pointer; transition: background .16s ease, border-color .16s ease, transform .16s ease;
+    }
+    .store-button:hover { background: rgba(255,255,255,.78); transform: translateY(-1px); }
+    .store-button[aria-pressed="true"] { background: rgba(0,133,89,.09); border-color: rgba(0,133,89,.19); }
+    .store-button:focus-visible { outline-offset: 1px; }
+    .store-name { display: block; color: #26352d; font-size: 11.5px; line-height: 1.38; font-weight: 630; letter-spacing: -.015em; overflow-wrap: anywhere; }
+    .store-button[aria-pressed="true"] .store-name { color: #075c3f; }
+    .store-meta { display: flex; align-items: center; justify-content: space-between; gap: 7px; margin-top: 5px; color: var(--muted); font-size: 9.5px; }
+    .store-meta span:last-child { white-space: nowrap; }
+    .empty-search { padding: 18px 10px; color: var(--muted); text-align: center; font-size: 12px; }
+
+    .schedule-panel { padding: 20px; }
+    .schedule-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; padding-bottom: 17px; border-bottom: 1px solid var(--hairline); }
+    .schedule-kicker { margin: 0 0 6px; color: var(--accent-dark); font-size: 9px; font-weight: 760; letter-spacing: .12em; text-transform: uppercase; }
+    .selected-store-title { margin: 0; max-width: 760px; font-size: clamp(16px, 1.7vw, 20px); line-height: 1.3; font-weight: 680; letter-spacing: -.035em; text-wrap: pretty; }
+    .selected-store-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; color: var(--muted); font-size: 11px; }
+    .selected-month-label { display: inline-flex; align-items: center; min-height: 23px; padding: 0 8px; color: var(--accent-dark); background: rgba(0,133,89,.08); border-radius: 7px; font-size: 10px; font-weight: 680; }
+    .export-button {
+      flex: 0 0 auto; min-height: 38px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      color: #fff; background: var(--accent); border: 1px solid var(--accent); border-radius: 11px;
+      font-size: 11px; font-weight: 680; cursor: pointer; transition: background .15s ease, transform .15s ease;
+      box-shadow: 0 5px 12px rgba(0,133,89,.13);
+    }
+    .export-button:hover { background: var(--accent-dark); transform: translateY(-1px); }
+    .export-button svg { width: 14px; height: 14px; }
+
+    .schedule-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 15px 0 12px; }
+    .week-picker { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .week-nav-button {
+      width: 34px; height: 34px; flex: 0 0 34px; display: grid; place-items: center;
+      color: #53665b; background: rgba(255,255,255,.6); border: 1px solid rgba(35,58,47,.08);
+      border-radius: 10px; cursor: pointer; transition: background .15s ease, color .15s ease;
+    }
+    .week-nav-button:hover:not(:disabled) { color: var(--accent-dark); background: #fff; }
+    .week-nav-button:disabled { opacity: .36; cursor: default; }
+    .week-nav-button svg { width: 15px; height: 15px; }
+    .week-copy { min-width: 0; }
+    .week-label { color: var(--ink); font-size: 12px; font-weight: 690; line-height: 1.3; }
+    .week-subtitle { margin-top: 3px; color: var(--muted); font-size: 10px; }
+    .schedule-actions { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
+    .completion-label { color: var(--muted); font-size: 10px; white-space: nowrap; }
+    .completion-label strong { color: #465a4e; font-weight: 700; }
+    .week-select-wrap { display: none; }
+
+    .table-shell {
+      width: 100%; overflow: auto; border: 1px solid rgba(34,56,45,.075);
+      border-radius: 14px; background: rgba(255,255,255,.42); scrollbar-width: thin;
+      scrollbar-color: rgba(32,69,52,.2) transparent;
+    }
+    .schedule-table { width: 100%; min-width: 800px; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+    .schedule-table th, .schedule-table td { border-right: 1px solid rgba(34,56,45,.055); border-bottom: 1px solid rgba(34,56,45,.055); }
+    .schedule-table tr:last-child td { border-bottom: 0; }
+    .schedule-table th:last-child, .schedule-table td:last-child { border-right: 0; }
+    .schedule-table thead th {
+      height: 57px; padding: 8px 5px; color: #53635a; background: rgba(248,250,248,.83);
+      text-align: center; vertical-align: middle; font-weight: 620;
+    }
+    .schedule-table thead th:first-child { width: 174px; text-align: left; padding-left: 14px; }
+    .day-name { display: block; color: #53635a; font-size: 10px; font-weight: 670; white-space: nowrap; }
+    .day-date { display: block; margin-top: 4px; color: #8a9790; font-size: 9px; font-weight: 540; }
+    .schedule-table tbody td { height: 71px; padding: 8px 6px; text-align: center; vertical-align: middle; background: rgba(255,255,255,.25); }
+    .schedule-table tbody tr:hover td { background: rgba(255,255,255,.48); }
+    .schedule-table tbody td:first-child { position: sticky; left: 0; z-index: 1; padding: 8px 12px; text-align: left; background: rgba(250,252,250,.92); }
+    .schedule-table thead th:first-child { position: sticky; left: 0; z-index: 2; background: rgba(248,250,248,.97); }
+    .employee-name { max-width: 150px; color: #26352d; font-size: 10.5px; line-height: 1.35; font-weight: 680; text-wrap: pretty; }
+    .employee-index { margin-top: 4px; color: #97a29c; font-size: 8px; font-weight: 610; letter-spacing: .06em; text-transform: uppercase; }
+    .shift-input {
+      width: 100%; min-width: 75px; height: 37px; padding: 0 7px;
+      color: #26352d; text-align: center; background: rgba(255,255,255,.72);
+      border: 1px solid rgba(36,58,47,.08); border-radius: 9px; outline: none;
+      font-size: 10px; font-weight: 600; transition: background .15s ease, border-color .15s ease, box-shadow .15s ease;
+    }
+    .shift-input.is-empty { color: #a0aaa4; font-weight: 500; }
+    .shift-input option { color: #26352d; background: #fff; }
+    select.shift-input { padding-left: 4px; padding-right: 4px; text-align: center; text-align-last: center; cursor: pointer; }
+    .shift-input:focus { background: #fff; border-color: rgba(0,133,89,.42); box-shadow: 0 0 0 3px rgba(0,133,89,.08); }
+    .table-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 2px 0; }
+    .table-hint { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 10px; line-height: 1.4; }
+    .hint-icon { width: 14px; height: 14px; flex: 0 0 14px; color: #829087; }
+    .save-message { color: #5b7467; font-size: 9.5px; white-space: nowrap; }
+    .save-message.is-error { color: #a34943; }
+    .mobile-scroll-note { display: none; }
+
+    .detail-panel { margin-top: 15px; padding-top: 13px; border-top: 1px solid var(--hairline); }
+    .detail-summary {
+      list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      min-height: 54px; padding: 10px 12px; cursor: pointer;
+      background: rgba(255,255,255,.5); border: 1px solid rgba(35,58,47,.07); border-radius: 13px;
+      transition: background .16s ease, border-color .16s ease;
+    }
+    .detail-summary::-webkit-details-marker { display: none; }
+    .detail-summary:hover { background: rgba(255,255,255,.82); border-color: rgba(0,133,89,.14); }
+    .detail-heading { display: grid; gap: 3px; }
+    .detail-title { color: #26352d; font-size: 11px; font-weight: 700; }
+    .detail-caption { color: var(--muted); font-size: 9.5px; }
+    .detail-summary-right { display: inline-flex; align-items: center; gap: 9px; flex: 0 0 auto; }
+    .detail-count { color: var(--accent-dark); background: rgba(0,133,89,.09); border-radius: 8px; padding: 5px 8px; font-size: 9px; font-weight: 700; white-space: nowrap; }
+    .detail-chevron { width: 15px; height: 15px; color: #738179; transition: transform .16s ease; }
+    .detail-panel[open] .detail-chevron { transform: rotate(180deg); }
+    .detail-content { padding-top: 10px; }
+    .detail-all-scroll { width: 100%; overflow: auto; border: 1px solid rgba(34,56,45,.075); border-radius: 12px; background: rgba(255,255,255,.4); scrollbar-width: thin; scrollbar-color: rgba(32,69,52,.2) transparent; }
+    .all-store-table { width: 100%; min-width: 810px; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+    .all-store-table th, .all-store-table td { border-right: 1px solid rgba(34,56,45,.055); border-bottom: 1px solid rgba(34,56,45,.055); }
+    .all-store-table th:last-child, .all-store-table td:last-child { border-right: 0; }
+    .all-store-table thead th { height: 48px; padding: 7px 5px; color: #53635a; background: rgba(248,250,248,.9); text-align: center; vertical-align: middle; }
+    .all-store-table thead th:first-child { width: 220px; padding-left: 12px; text-align: left; }
+    .all-store-table .detail-store-row th { padding: 9px 11px; background: rgba(0,133,89,.075); text-align: left; }
+    .detail-store-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .detail-store-name { color: #24503e; font-size: 10px; line-height: 1.4; font-weight: 700; }
+    .detail-store-meta { flex: 0 0 auto; color: #60766a; font-size: 9px; font-weight: 600; white-space: nowrap; }
+    .all-store-table .all-store-person th { padding: 9px 11px; color: #35443b; background: rgba(255,255,255,.48); text-align: left; font-size: 9.5px; line-height: 1.35; font-weight: 620; }
+    .all-store-table .all-store-person td { height: 42px; padding: 5px; background: rgba(255,255,255,.32); text-align: center; }
+    .detail-shift { display: inline-flex; align-items: center; justify-content: center; min-width: 38px; padding: 4px 7px; color: var(--accent-dark); background: rgba(0,133,89,.09); border-radius: 7px; font-size: 9px; font-weight: 700; }
+    .detail-no-shift { color: #a3ada7; font-size: 10px; }
+    .detail-footnote { display: flex; align-items: center; gap: 6px; margin-top: 8px; color: var(--muted); font-size: 9px; }
+    .detail-footnote-mark { color: #98a39d; font-weight: 700; }
+
+    @media (max-width: 960px) {
+      .workspace { grid-template-columns: minmax(225px, 265px) minmax(0, 1fr); gap: 12px; }
+      .schedule-panel { padding: 17px; }
+      .schedule-header { gap: 12px; }
+      .schedule-actions { gap: 8px; }
+      .completion-label { font-size: 9px; }
+      .schedule-table { min-width: 760px; }
+    }
+    @media (max-width: 720px) {
+      .app-shell { padding: 12px 12px calc(24px + var(--safe-bottom)); }
+      .topbar { min-height: 57px; padding: 8px 10px; border-radius: 17px; }
+      .brand-mark { width: 34px; height: 34px; flex-basis: 34px; border-radius: 11px; }
+      .brand-name { font-size: 12px; }
+      .brand-context { font-size: 10px; }
+      .sync-state { min-height: 31px; padding: 0 9px; font-size: 10px; }
+      .avatar { width: 33px; height: 33px; }
+      .page-heading { align-items: flex-start; margin: 22px 2px 15px; }
+      .page-subtitle { font-size: 12px; }
+      .today-chip { margin-top: 2px; padding: 8px 10px; font-size: 10px; }
+      .today-icon { width: 14px; height: 14px; }
+      .month-panel { padding: 14px 13px 12px; border-radius: 20px; }
+      .month-list { display: flex; overflow-x: auto; gap: 8px; padding: 1px 1px 6px; scroll-snap-type: x mandatory; scrollbar-width: thin; }
+      .month-button { min-width: 126px; min-height: 62px; padding: 9px 11px; scroll-snap-align: start; }
+      .workspace { grid-template-columns: minmax(0,1fr); gap: 11px; margin-top: 11px; }
+      .store-panel { padding: 13px 12px 10px; border-radius: 20px; }
+      .store-panel-head { padding: 0 2px; }
+      .search-wrap { margin: 11px 0 8px; }
+      .store-list { display: flex; max-height: none; overflow-x: auto; overflow-y: hidden; gap: 8px; padding: 1px 1px 5px; scroll-snap-type: x mandatory; }
+      .store-button { width: 245px; min-width: 245px; min-height: 82px; padding: 10px 11px; scroll-snap-align: start; }
+      .store-name { font-size: 11px; }
+      .store-meta { font-size: 9px; }
+      .schedule-panel { padding: 15px 12px 13px; border-radius: 20px; }
+      .schedule-header { padding-bottom: 13px; }
+      .selected-store-title { font-size: 16px; }
+      .export-button { min-height: 36px; padding: 0 10px; font-size: 10px; }
+      .schedule-toolbar { align-items: flex-start; padding: 13px 0 10px; }
+      .schedule-actions { flex-direction: column; align-items: flex-end; gap: 7px; }
+      .completion-label { font-size: 9px; }
+      .table-shell { border-radius: 12px; }
+      .schedule-table { min-width: 750px; }
+      .schedule-table thead th:first-child { width: 154px; padding-left: 10px; }
+      .schedule-table tbody td:first-child { padding-left: 10px; }
+      .employee-name { max-width: 135px; font-size: 10px; }
+      .table-foot { align-items: flex-start; }
+      .mobile-scroll-note { display: inline; }
+      .save-message { font-size: 9px; }
+    }
+    @media (max-width: 450px) {
+      .app-shell { padding-left: 9px; padding-right: 9px; }
+      .topbar-right { gap: 7px; }
+      .sync-state { max-width: 105px; overflow: hidden; text-overflow: ellipsis; }
+      .brand-context { max-width: 175px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .page-heading { gap: 8px; }
+      h1 { font-size: 27px; }
+      .page-subtitle { max-width: 230px; }
+      .today-chip { gap: 6px; padding: 7px 8px; font-size: 9px; }
+      .today-icon { display: none; }
+      .section-note { font-size: 10px; }
+      .schedule-header { gap: 7px; }
+      .export-button { min-width: 38px; width: 38px; padding: 0; gap: 0; font-size: 0; }
+      .export-button svg { width: 16px; height: 16px; }
+      .week-picker { gap: 6px; }
+      .week-nav-button { width: 31px; height: 31px; flex-basis: 31px; }
+      .week-label { font-size: 11px; }
+      .week-subtitle { font-size: 9px; }
+      .completion-label { max-width: 112px; white-space: normal; text-align: right; line-height: 1.3; }
+      .table-foot { flex-direction: column; gap: 7px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar" aria-label="Thanh điều hướng">
+      <div class="brand-lockup">
+        <div class="brand-mark" aria-hidden="true">O</div>
+        <div>
+          <div class="brand-name">OPPO · LỊCH ĐỘI NGŨ</div>
+          <div class="brand-context">Tam Nông · Hồng Ngự · Tân Hồng</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="sync-state" id="topSaveState" aria-live="polite"><span class="sync-dot"></span><span id="topSaveText">Đang đồng bộ đám mây</span></div>
+        <div class="avatar" aria-label="Quản lý">TH</div>
+      </div>
+    </header>
+
+    <main>
+      <section class="page-heading" aria-labelledby="pageTitle">
+        <div>
+          <p class="eyebrow">Lịch làm việc theo tuần</p>
+          <h1 id="pageTitle">Lịch đội ngũ</h1>
+          <p class="page-subtitle">Chọn tháng, siêu thị và điền ca cho từng nhân sự.</p>
+        </div>
+        <div class="today-chip">
+          <svg class="today-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="3" stroke="currentColor" stroke-width="1.7"/><path d="M7.5 3.5v3M16.5 3.5v3M4 9.5h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="m9.5 14 1.6 1.6 3.6-3.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span id="todayText">Hôm nay</span>
+        </div>
+      </section>
+
+      <section class="month-panel glass" aria-labelledby="monthHeading">
+        <div class="section-head">
+          <h2 id="monthHeading">Chọn tháng</h2>
+          <span class="section-note" id="monthRangeLabel">Tháng 12 – Tháng 6 năm sau</span>
+        </div>
+        <div class="month-list" id="monthList" role="group" aria-label="Chọn tháng"></div>
+      </section>
+
+      <section class="workspace" aria-label="Lịch siêu thị theo tuần">
+        <aside class="store-panel glass" aria-labelledby="storeHeading">
+          <div class="store-panel-head">
+            <div class="store-heading">
+              <h2 class="panel-title" id="storeHeading">Siêu thị</h2>
+              <span class="count-badge" id="storeCount">09</span>
+            </div>
+            <span class="store-total-note" id="staffTotal">12 nhân sự</span>
+          </div>
+          <label class="search-wrap">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.3 4.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <input class="store-search" id="storeSearch" type="search" autocomplete="off" placeholder="Tìm siêu thị hoặc nhân sự" aria-label="Tìm siêu thị hoặc nhân sự">
+          </label>
+          <nav class="store-list" id="storeList" aria-label="Danh sách siêu thị"></nav>
+        </aside>
+
+        <section class="schedule-panel glass" aria-labelledby="selectedStoreTitle">
+          <div class="schedule-header">
+            <div>
+              <p class="schedule-kicker">Lịch siêu thị</p>
+              <h2 class="selected-store-title" id="selectedStoreTitle">Đang tải siêu thị…</h2>
+              <div class="selected-store-meta">
+                <span class="selected-month-label" id="selectedMonthLabel">Tháng</span>
+                <span id="selectedStaffCount">Nhân sự</span>
+              </div>
+            </div>
+            <button type="button" class="export-button" id="exportButton" title="Xuất lịch tuần ra CSV" aria-label="Xuất lịch tuần ra CSV">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.5v11m0 0 4-4m-4 4-4-4M5 16.5v2.2c0 .99.81 1.8 1.8 1.8h10.4c.99 0 1.8-.81 1.8-1.8v-2.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Xuất lịch
+            </button>
+          </div>
+
+          <div class="schedule-toolbar">
+            <div class="week-picker" aria-label="Chọn tuần">
+              <button type="button" class="week-nav-button" id="prevWeek" aria-label="Tuần trước">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m14.5 5-7 7 7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <div class="week-copy">
+                <div class="week-label" id="weekLabel">Tuần</div>
+                <div class="week-subtitle" id="weekSubtitle">Thứ Hai – Chủ nhật</div>
+              </div>
+              <button type="button" class="week-nav-button" id="nextWeek" aria-label="Tuần sau">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9.5 5 7 7-7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+            <div class="schedule-actions">
+              <span class="completion-label" id="completionLabel" aria-live="polite"><strong>0 / 0</strong> ca đã điền</span>
+            </div>
+          </div>
+
+          <div class="table-shell" id="tableShell" tabindex="0" aria-label="Bảng lịch tuần; có thể cuộn ngang trên màn hình nhỏ">
+            <table class="schedule-table" aria-label="Lịch làm việc theo nhân sự và ngày">
+              <thead><tr id="scheduleHead"></tr></thead>
+              <tbody id="scheduleBody"></tbody>
+            </table>
+          </div>
+          <div class="table-foot">
+            <div class="table-hint">
+              <svg class="hint-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M12 10.8v5.4M12 7.8h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <span>Chọn ca trực trong từng ô. <span class="mobile-scroll-note">Vuốt ngang bảng để xem đủ các ngày.</span></span>
+            </div>
+            <span class="save-message" id="saveMessage" aria-live="polite">Tự lưu trên trình duyệt này</span>
+          </div>
+          <details class="detail-panel" id="detailPanel">
+            <summary class="detail-summary">
+              <span class="detail-heading">
+                <span class="detail-title">Xem chi tiết lịch tuần</span>
+                <span class="detail-caption">Lịch tuần của tất cả 9 siêu thị</span>
+              </span>
+              <span class="detail-summary-right">
+                <span class="detail-count" id="detailCount">0 ca</span>
+                <svg class="detail-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+            </summary>
+            <div class="detail-content" id="detailContent">
+              <div class="detail-all-scroll" tabindex="0" aria-label="Bảng lịch tuần tất cả siêu thị; có thể cuộn ngang">
+                <table class="all-store-table" aria-label="Lịch tuần chi tiết của tất cả siêu thị">
+                  <thead id="detailHead"></thead>
+                  <tbody id="detailBody"></tbody>
+                </table>
+              </div>
+              <div class="detail-footnote"><span class="detail-footnote-mark">—</span><span>Chưa chọn ca. Vuốt ngang bảng để xem đủ các ngày.</span></div>
+            </div>
+          </details>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'oppo-weekly-schedule-v1';
+      const CLOUD_ROW_KEY = 'shared-schedule';
+      const SUPABASE_URL = 'https://vttyeplynzpnjuehhbjt.supabase.co';
+      const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_I1cSWdvmvO7kRsw7FEjS_A_ha44kvPn';
+      let supabaseClient = null;
+      let cloudSaveTimer = null;
+      const DAY_NAMES = ['Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy', 'Chủ nhật'];
+      const SHIFT_OPTIONS = ['Sáng', 'Chiều', 'Gẫy', 'Full'];
+      const stores = [
+        { id: 'tgd-677', name: 'TGDĐ - 677 - TGD_DTH_HNG - Hùng Vương (Hồng Ngự)', brand: 'TGDĐ', staff: [
+          { id: 'tri-nhan', name: 'TRỊNH TRẦN TRÍ NHÂN' },
+          { id: 'diem-trang', name: 'ĐẶNG THỊ DIỄM TRANG' }
+        ]},
+        { id: 'tgd-1311', name: 'TGDĐ - 1311 - ĐML_DTH_HNG - An Thạnh', brand: 'TGDĐ', staff: [
+          { id: 'doan-linh', name: 'ĐOÀN VŨ LINH' },
+          { id: 'truong-an', name: 'NGUYỄN THỊ TRƯỜNG AN' }
+        ]},
+        { id: 'tgd-1073', name: 'TGDĐ - 1073 - TGD_DTH_THO - 50 Nguyễn Huệ', brand: 'TGDĐ', staff: [
+          { id: 'nhu-y-pham', name: 'PHẠM THỊ NHƯ Ý' },
+          { id: 'nhu-y-dang', name: 'ĐẶNG NHƯ Ý' }
+        ]},
+        { id: 'tgd-2315', name: 'TGDĐ - 2315 - ĐMM_DTH_TNO - An Long', brand: 'TGDĐ', staff: [
+          { id: 'nhu-quynh', name: 'TRƯƠNG THỊ NHƯ QUỲNH' }
+        ]},
+        { id: 'tgd-2537', name: 'TGDĐ - 2537 - ĐML_DTH_THO - 74 Nguyễn Huệ', brand: 'TGDĐ', staff: [
+          { id: 'vu-luan', name: 'NGUYỄN VĂN VŨ LUÂN' }
+        ]},
+        { id: 'tgd-7303', name: 'TGDĐ - 7303 - ĐMS_DTH_HNG - Thường Thới Tiền', brand: 'TGDĐ', staff: [
+          { id: 'ngoc-khanh', name: 'NGUYỄN THỊ NGỌC KHÁNH' }
+        ]},
+        { id: 'viettel-dtp20', name: 'Viettel - DTP20, X, 02 Hùng Vương, Hồng Ngự', brand: 'Viettel', staff: [
+          { id: 'hoang-phuong-linh', name: 'VÕ HOÀNG PHƯƠNG LINH' }
+        ]},
+        { id: 'tgd-9255', name: 'TGDĐ - 9255 - TGD_DTH_TNO - An Long', brand: 'TGDĐ', staff: [
+          { id: 'thuy-trang', name: 'LA THỊ THÙY TRANG' }
+        ]},
+        { id: 'cho-lon-ka-hong-ngu', name: 'Điện máy Chợ Lớn_KA Hồng Ngự', brand: 'Điện máy Chợ Lớn', staff: [
+          { id: 'quynh-nhu', name: 'TRỊNH THỊ QUỲNH NHƯ' }
+        ]}
+      ];
+
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const visibleMonths = Array.from({ length: 7 }, (_, index) => {
+        const date = new Date(today.getFullYear(), 11 + index, 1);
+        return { year: date.getFullYear(), month: date.getMonth() };
+      });
+      let selectedMonth = { ...visibleMonths[0] };
+      let selectedStoreId = stores[0].id;
+      let selectedWeek = chooseDefaultWeek(selectedMonth);
+      let scheduleData = loadSchedule();
+
+      const monthList = document.getElementById('monthList');
+      const storeList = document.getElementById('storeList');
+      const storeSearch = document.getElementById('storeSearch');
+      const scheduleHead = document.getElementById('scheduleHead');
+      const scheduleBody = document.getElementById('scheduleBody');
+      const prevWeekButton = document.getElementById('prevWeek');
+      const nextWeekButton = document.getElementById('nextWeek');
+      const saveMessage = document.getElementById('saveMessage');
+      const topSaveText = document.getElementById('topSaveText');
+
+      function startOfWeek(date) {
+        const result = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+        const offset = (result.getDay() + 6) % 7;
+        result.setDate(result.getDate() - offset);
+        return result;
+      }
+
+      function dateKey(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+      }
+
+      function sameDay(left, right) {
+        return left.getFullYear() === right.getFullYear() && left.getMonth() === right.getMonth() && left.getDate() === right.getDate();
+      }
+
+      function sameMonth(left, right) {
+        return left.getFullYear() === right.year && left.getMonth() === right.month;
+      }
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
+      }
+
+      function loadSchedule() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+          return saved && typeof saved === 'object' && saved.entries && typeof saved.entries === 'object' ? saved.entries : {};
+        } catch (error) {
+          return {};
+        }
+      }
+
+      function setSyncStatus(message, isError = false) {
+        saveMessage.textContent = message;
+        saveMessage.classList.toggle('is-error', isError);
+        topSaveText.textContent = message;
+      }
+
+      function initSupabase() {
+        if (!window.supabase) {
+          setSyncStatus('Không tải được kết nối đồng bộ', true);
+          return;
+        }
+        supabaseClient = window.supabase.createClient(
+          SUPABASE_URL,
+          SUPABASE_PUBLISHABLE_KEY
+        );
+        syncFromCloud();
+        supabaseClient
+          .channel('oppo-weekly-schedule')
+          .on('postgres_changes',
+            { event: '*', schema: 'public', table: 'schedules', filter: `week_key=eq.${CLOUD_ROW_KEY}` },
+            payload => {
+              const entries = payload.new && payload.new.entries;
+              if (!entries || typeof entries !== 'object') return;
+              scheduleData = entries;
+              localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                entries: scheduleData,
+                updatedAt: new Date().toISOString()
+              }));
+              setSyncStatus('Đã đồng bộ tự động');
+              renderSchedule();
+            }
+          )
+          .subscribe();
+      }
+
+      async function syncFromCloud() {
+        if (!supabaseClient) return;
+        setSyncStatus('Đang đồng bộ…');
+        const { data, error } = await supabaseClient
+          .from('schedules')
+          .select('entries')
+          .eq('week_key', CLOUD_ROW_KEY)
+          .maybeSingle();
+
+        if (error) {
+          setSyncStatus('Chưa đồng bộ — đang dùng bản trên máy', true);
+          return;
+        }
+        if (data && data.entries && typeof data.entries === 'object') {
+          scheduleData = data.entries;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            entries: scheduleData,
+            updatedAt: new Date().toISOString()
+          }));
+          setSyncStatus('Đã đồng bộ đám mây');
+          renderSchedule();
+        } else {
+          setSyncStatus('Sẵn sàng đồng bộ');
+        }
+      }
+
+      function persistSchedule() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ entries: scheduleData, updatedAt: new Date().toISOString() }));
+          setSyncStatus('Đã lưu trên thiết bị');
+          clearTimeout(cloudSaveTimer);
+          cloudSaveTimer = setTimeout(saveToCloud, 350);
+          return true;
+        } catch (error) {
+          setSyncStatus('Không lưu được — trình duyệt chặn bộ nhớ', true);
+          return false;
+        }
+      }
+
+      async function saveToCloud() {
+        if (!supabaseClient) return;
+        setSyncStatus('Đang đồng bộ…');
+        const { error } = await supabaseClient
+          .from('schedules')
+          .upsert({
+            week_key: CLOUD_ROW_KEY,
+            entries: scheduleData,
+            updated_at: new Date().toISOString()
+          }, { onConflict: 'week_key' });
+
+        if (error) {
+          setSyncStatus('Chưa đồng bộ — dữ liệu đã lưu tạm', true);
+        } else {
+          setSyncStatus('Đã đồng bộ đám mây');
+        }
+      }
+
+      function storeForSelection() {
+        return stores.find(store => store.id === selectedStoreId) || stores[0];
+      }
+
+      function monthWeeks(month) {
+        const first = new Date(month.year, month.month, 1);
+        const last = new Date(month.year, month.month + 1, 0);
+        const firstMonday = startOfWeek(first);
+        const lastMonday = startOfWeek(last);
+        const weeks = [];
+        const cursor = new Date(firstMonday);
+        while (cursor <= lastMonday) {
+          weeks.push(new Date(cursor));
+          cursor.setDate(cursor.getDate() + 7);
+        }
+        return weeks;
+      }
+
+      function chooseDefaultWeek(month) {
+        const weeks = monthWeeks(month);
+        const todayMonday = startOfWeek(today);
+        if (sameMonth(today, month) && weeks.some(week => sameDay(week, todayMonday))) return todayMonday;
+        return weeks[0] || startOfWeek(new Date(month.year, month.month, 1));
+      }
+
+      function renderMonths() {
+        const firstMonth = visibleMonths[0];
+        const lastMonth = visibleMonths[visibleMonths.length - 1];
+        document.getElementById('monthRangeLabel').textContent = `Tháng 12/${firstMonth.year} – Tháng 6/${lastMonth.year}`;
+        monthList.innerHTML = visibleMonths.map(month => {
+          const date = new Date(month.year, month.month, 1);
+          const isSelected = sameMonth(date, selectedMonth);
+          const isCurrent = sameMonth(date, { year: today.getFullYear(), month: today.getMonth() });
+          return `<button type="button" class="month-button${isCurrent ? ' is-current' : ''}" data-year="${month.year}" data-month="${month.month}" aria-pressed="${isSelected}" aria-label="Tháng ${month.month + 1}, ${month.year}${isCurrent ? ', tháng hiện tại' : ''}">
+            <span class="month-main"><span class="month-name">Tháng ${month.month + 1}</span><span class="month-year">${month.year}</span></span>
+            <span class="month-current">${isCurrent ? 'Hiện tại' : 'Tháng'}</span>
+          </button>`;
+        }).join('');
+        monthList.querySelectorAll('.month-button').forEach(button => {
+          button.addEventListener('click', () => {
+            selectedMonth = { year: Number(button.dataset.year), month: Number(button.dataset.month) };
+            selectedWeek = chooseDefaultWeek(selectedMonth);
+            renderMonths();
+            renderStores();
+            renderSchedule();
+          });
+        });
+      }
+
+      function renderStores() {
+        const query = storeSearch.value.trim().toLocaleLowerCase('vi');
+        const matchingStores = stores.filter(store => {
+          const searchable = `${store.name} ${store.brand} ${store.staff.map(person => person.name).join(' ')}`.toLocaleLowerCase('vi');
+          return searchable.includes(query);
+        });
+        if (!matchingStores.length) {
+          storeList.innerHTML = '<div class="empty-search">Không tìm thấy siêu thị phù hợp.</div>';
+          return;
+        }
+        storeList.innerHTML = matchingStores.map(store => `<button type="button" class="store-button" data-store-id="${escapeHtml(store.id)}" aria-pressed="${store.id === selectedStoreId}">
+          <span class="store-name">${escapeHtml(store.name)}</span>
+          <span class="store-meta"><span>${escapeHtml(store.brand)}</span><span>${store.staff.length} nhân sự</span></span>
+        </button>`).join('');
+        storeList.querySelectorAll('.store-button').forEach(button => {
+          button.addEventListener('click', () => {
+            selectedStoreId = button.dataset.storeId;
+            renderStores();
+            renderSchedule();
+          });
+        });
+      }
+
+      function dateLabel(date) {
+        return new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit' }).format(date);
+      }
+
+      function longDate(date) {
+        return new Intl.DateTimeFormat('vi-VN', { day: 'numeric', month: 'long' }).format(date);
+      }
+
+      function weekRangeLabel(start, end) {
+        if (start.getMonth() === end.getMonth() && start.getFullYear() === end.getFullYear()) {
+          return `Tuần ${start.getDate()}–${end.getDate()} tháng ${end.getMonth() + 1}`;
+        }
+        return `Tuần ${longDate(start)} – ${longDate(end)}`;
+      }
+
+      function scheduleEntryKey(storeId, staffId, date) {
+        return `${storeId}|${staffId}|${dateKey(date)}`;
+      }
+
+      function getWeekDates() {
+        return Array.from({ length: 7 }, (_, index) => {
+          const date = new Date(selectedWeek);
+          date.setDate(date.getDate() + index);
+          return date;
+        });
+      }
+
+      function renderSchedule() {
+        const store = storeForSelection();
+        const dates = getWeekDates();
+        const weekEnd = dates[6];
+        document.getElementById('selectedStoreTitle').textContent = store.name;
+        document.getElementById('selectedMonthLabel').textContent = `Tháng ${selectedMonth.month + 1} · ${selectedMonth.year}`;
+        document.getElementById('selectedStaffCount').textContent = `${store.staff.length} nhân sự`;
+        document.getElementById('weekLabel').textContent = weekRangeLabel(dates[0], weekEnd);
+        document.getElementById('weekSubtitle').textContent = 'Thứ Hai – Chủ nhật';
+
+        scheduleHead.innerHTML = '<th scope="col">Nhân sự</th>' + dates.map((date, index) => `<th scope="col"><span class="day-name">${DAY_NAMES[index]}</span><span class="day-date">${dateLabel(date)}</span></th>`).join('');
+        scheduleBody.innerHTML = store.staff.map((person, personIndex) => `<tr>
+          <td><div class="employee-name">${escapeHtml(person.name)}</div><div class="employee-index">Nhân sự ${String(personIndex + 1).padStart(2, '0')}</div></td>
+          ${dates.map(date => {
+            const key = scheduleEntryKey(store.id, person.id, date);
+            const value = scheduleData[key] || '';
+            const isLegacy = value && !SHIFT_OPTIONS.includes(value);
+            const options = SHIFT_OPTIONS.map(option => `<option value="${escapeHtml(option)}"${value === option ? ' selected' : ''}>${escapeHtml(option)}</option>`).join('');
+            const legacyOption = isLegacy ? `<option value="${escapeHtml(value)}" selected>${escapeHtml(value)}</option>` : '';
+            const weekday = DAY_NAMES[(date.getDay() + 6) % 7];
+            return `<td><select class="shift-input${value ? '' : ' is-empty'}" data-entry-key="${escapeHtml(key)}" aria-label="${escapeHtml(person.name)} · ${weekday} ${dateLabel(date)}">
+              <option value=""${value ? '' : ' selected'}>Chọn ca</option>${options}${legacyOption}
+            </select></td>`;
+          }).join('')}
+        </tr>`).join('');
+
+        scheduleBody.querySelectorAll('.shift-input').forEach(select => {
+          select.addEventListener('change', () => {
+            const value = select.value;
+            select.classList.toggle('is-empty', !value);
+            if (value) scheduleData[select.dataset.entryKey] = value;
+            else delete scheduleData[select.dataset.entryKey];
+            persistSchedule();
+            updateCompletion();
+          });
+        });
+        updateWeekNavigation();
+        updateCompletion();
+      }
+
+      function updateWeekNavigation() {
+        const weeks = monthWeeks(selectedMonth);
+        const index = weeks.findIndex(week => sameDay(week, selectedWeek));
+        prevWeekButton.disabled = index <= 0;
+        nextWeekButton.disabled = index < 0 || index >= weeks.length - 1;
+      }
+
+      function renderDetails() {
+        const dates = getWeekDates();
+        const detailHead = document.getElementById('detailHead');
+        const detailBody = document.getElementById('detailBody');
+        detailHead.innerHTML = `<tr><th scope="col">Nhân sự</th>${dates.map((date, index) => `<th scope="col"><span class="day-name">${DAY_NAMES[index]}</span><span class="day-date">${dateLabel(date)}</span></th>`).join('')}</tr>`;
+
+        let total = 0;
+        detailBody.innerHTML = stores.map(store => {
+          let storeTotal = 0;
+          const peopleRows = store.staff.map(person => {
+            const cells = dates.map(date => {
+              const shift = scheduleData[scheduleEntryKey(store.id, person.id, date)] || '';
+              if (shift) {
+                storeTotal++;
+                total++;
+              }
+              return `<td>${shift ? `<span class="detail-shift">${escapeHtml(shift)}</span>` : '<span class="detail-no-shift">—</span>'}</td>`;
+            }).join('');
+            return `<tr class="all-store-person"><th scope="row">${escapeHtml(person.name)}</th>${cells}</tr>`;
+          }).join('');
+          return `<tr class="detail-store-row"><th colspan="${dates.length + 1}" scope="rowgroup"><div class="detail-store-heading"><span class="detail-store-name">${escapeHtml(store.name)}</span><span class="detail-store-meta">${store.staff.length} nhân sự · ${storeTotal} ca</span></div></th></tr>${peopleRows}`;
+        }).join('');
+        document.getElementById('detailCount').textContent = `${total} ca · ${stores.length} siêu thị`;
+      }
+
+      function updateCompletion() {
+        const store = storeForSelection();
+        const dates = getWeekDates();
+        let filled = 0;
+        const total = store.staff.length * dates.length;
+        for (const person of store.staff) {
+          for (const date of dates) {
+            if (scheduleData[scheduleEntryKey(store.id, person.id, date)]) filled++;
+          }
+        }
+        document.getElementById('completionLabel').innerHTML = `<strong>${filled} / ${total}</strong> ca đã điền`;
+        renderDetails();
+      }
+
+      function moveWeek(direction) {
+        const weeks = monthWeeks(selectedMonth);
+        const index = weeks.findIndex(week => sameDay(week, selectedWeek));
+        const nextIndex = index + direction;
+        if (nextIndex < 0 || nextIndex >= weeks.length) return;
+        selectedWeek = new Date(weeks[nextIndex]);
+        renderSchedule();
+      }
+
+      function csvCell(value) {
+        return `"${String(value ?? '').replace(/"/g, '""')}"`;
+      }
+
+      function exportWeek() {
+        const store = storeForSelection();
+        const dates = getWeekDates();
+        const rows = [['Ngày', 'Thứ', 'Siêu thị', 'Nhân sự', 'Ca']];
+        store.staff.forEach(person => {
+          dates.forEach((date, index) => {
+            rows.push([dateKey(date), DAY_NAMES[index], store.name, person.name, scheduleData[scheduleEntryKey(store.id, person.id, date)] || '']);
+          });
+        });
+        const csv = '\uFEFF' + rows.map(row => row.map(csvCell).join(',')).join('\r\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `lich-${store.id}-${dateKey(dates[0])}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      function renderToday() {
+        const formatter = new Intl.DateTimeFormat('vi-VN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        const value = formatter.format(today);
+        document.getElementById('todayText').textContent = value.charAt(0).toLocaleUpperCase('vi') + value.slice(1);
+      }
+
+      document.getElementById('storeCount').textContent = String(stores.length).padStart(2, '0');
+      document.getElementById('staffTotal').textContent = `${stores.reduce((sum, store) => sum + store.staff.length, 0)} nhân sự`;
+      storeSearch.addEventListener('input', renderStores);
+      prevWeekButton.addEventListener('click', () => moveWeek(-1));
+      nextWeekButton.addEventListener('click', () => moveWeek(1));
+      document.getElementById('exportButton').addEventListener('click', exportWeek);
+
+      renderToday();
+      renderMonths();
+      renderStores();
+      renderSchedule();
+      initSupabase();
+    })();
+  </script>
+</body>
+</html>
